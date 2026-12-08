@@ -1,5 +1,12 @@
 # Samba Changelog
 
+## [2.0.17](https://github.com/sous-chefs/samba/compare/v2.0.16...v2.0.17) (2026-12-08)
+
+
+### Bug Fixes
+
+* **ci:** grant PR title validation access ([62e16fb](https://github.com/sous-chefs/samba/commit/62e16fb092fb1941967f5f4003bc6eae5fab3e80))
+
 ## [2.0.16](https://github.com/sous-chefs/samba/compare/v2.0.15...v2.0.16) (2026-07-09)
 
 
