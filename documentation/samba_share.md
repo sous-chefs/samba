@@ -64,3 +64,27 @@ samba_share 'reports' do
   invalid_users ['guest']
 end
 ```
+
+## Share policies
+
+The server omits shares declared with `action :nothing`. Active shares
+inherit Samba defaults when these properties are unset.
+
+- `hide_unreadable` hides files a client cannot read from directory listings.
+- `inherit_permissions` makes new files and directories inherit permissions
+  from their parent instead of applying the share's create and directory masks.
+- `max_connections` sets the simultaneous connection limit. Zero removes the limit.
+- `veto_files` takes an array of file name patterns to hide and block.
+  Supply individual patterns without slash delimiters.
+
+Explicit entries in `options` take precedence over the corresponding properties.
+
+```ruby
+samba_share 'documents' do
+  path '/srv/documents'
+  hide_unreadable true
+  inherit_permissions false
+  max_connections 15
+  veto_files ['*.tmp', '.DS_Store']
+end
+```

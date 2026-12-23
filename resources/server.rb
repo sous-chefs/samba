@@ -156,9 +156,19 @@ property :samba_services,
         description: 'An array of services to start'
 
 action_class do
+  def optional_flag(value)
+    return if value.nil?
+
+    value ? 'yes' : 'no'
+  end
+
   def share_options(resource)
     {
       'comment' => resource.comment,
+      'hide unreadable' => optional_flag(resource.hide_unreadable),
+      'inherit permissions' => optional_flag(resource.inherit_permissions),
+      'max connections' => resource.max_connections,
+      'veto files' => ("/#{resource.veto_files.uniq.join('/')}/" unless resource.veto_files.empty?),
       'path' => resource.path,
       'guest ok' => resource.guest_ok,
       'printable' => resource.printable,
@@ -178,6 +188,7 @@ action_class do
   def declared_shares
     run_context.resource_collection.each_with_object({}) do |resource, shares|
       next unless resource.resource_name == :samba_share
+      next unless Array(resource.action).include?(:add)
       next unless resource.config_file == new_resource.config_file
 
       shares[resource.share_name] = share_options(resource)

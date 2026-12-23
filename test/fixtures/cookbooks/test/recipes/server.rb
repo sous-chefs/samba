@@ -39,7 +39,10 @@ samba_share 'first_share' do
   write_list ['test_user_1']
   create_mask '0644'
   directory_mask '0775'
-  options 'inherit permissions' => 'yes'
+  inherit_permissions true
+  hide_unreadable true
+  max_connections 15
+  veto_files ['*.tmp', '.DS_Store']
 end
 
 samba_share 'second_share' do
@@ -51,6 +54,10 @@ samba_share 'second_share' do
   create_mask '0644'
   directory_mask '0775'
   create_directory 'no'
+end
+
+samba_share 'disabled' do
+  action :nothing
 end
 
 package 'samba-client'
