@@ -22,6 +22,8 @@
   <% unless @passdb_backend.nil? %>passdb backend = <%= @passdb_backend %><% end %>
   <% unless @dns_proxy.nil? %>dns proxy = <%= @dns_proxy %><% end %>
   <% unless @max_log_size.nil? %>max log size = <%= @max_log_size %><% end %>
+  log file = <%= @log_file %>
+  socket options = <%= @socket_options %>
   <% unless @log_level.nil? %>log level = <%= @log_level %><% end %>
   <% unless @bind_interfaces_only.nil? %>bind interfaces only = <%= @bind_interfaces_only %><% end %>
 

@@ -9,7 +9,7 @@ Creates shares for use with Samba
 | share_name       | `String`        |                                                               | The name of the share                                                                                            |
 | comment          | `String`        |                                                               | Comment `string` to associate with the new share                                                                 |
 | path             | `String`        |                                                               | Path to directory to share                                                                                       |
-| valid_users      | `String`        |                                                               | A `string` of allowed users                                                                                      |
+| valid_users      | String, Array   |                                                               | Allowed users                                                                                                    |
 | force_group      | `String`        |                                                               | Force ownership of files on the share to specified group                                                         |
 | force_user       | `String`        |                                                               | Force ownership of files on the share to specified user                                                          |
 | browseable       | `true`, `false` | `true`                                                        | Controls whether this share is seen in the list of available shares in a net view and in the browse list         |
@@ -37,3 +37,30 @@ samba_share 'company-x' do
   }
   path '/srv/company_x'
 end
+
+```
+
+## Directory and membership controls
+
+Directory creation requires an absolute path. Use `create_directory false`
+for externally managed directories or special shares such as homes.
+The strings no and false also disable creation. The optional
+`directory_owner`, `directory_group` and octal `directory_mode` properties
+manage the share directory itself. The separate `directory_mask` applies
+to new client directories.
+
+The `valid_users`, `invalid_users` and `read_list` properties accept a string
+or an array of names. Unset directives are omitted so Samba can inherit
+global defaults.
+
+```ruby
+samba_share 'reports' do
+  path '/srv/reports'
+  directory_owner 'root'
+  directory_group 'reports'
+  directory_mode '0750'
+  valid_users ['@reports', 'auditor']
+  read_list ['auditor']
+  invalid_users ['guest']
+end
+```

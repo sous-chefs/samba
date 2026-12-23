@@ -16,6 +16,7 @@ describe 'samba_server' do
     end
 
     it { is_expected.to install_package('samba') }
+    it { is_expected.not_to install_package('sssd-libwbclient') }
     it { is_expected.to create_template('/etc/samba/smb.conf') }
   end
 
@@ -37,5 +38,19 @@ describe 'samba_server' do
       expect(chef_run).to render_file('/etc/samba/smb.conf').with_content('comment = Home Directories')
       expect(chef_run).to render_file('/etc/samba/smb.conf').with_content('browseable = no')
     end
+  end
+
+  context 'optional integration packages and server settings' do
+    recipe do
+      samba_server 'custom' do
+        additional_packages ['sssd-libwbclient']
+        log_dir '/var/log/samba/custom.%m'
+        socket_options 'TCP_NODELAY SO_KEEPALIVE'
+      end
+    end
+
+    it { is_expected.to install_package('sssd-libwbclient') }
+    it { is_expected.to render_file('/etc/samba/smb.conf').with_content('log file = /var/log/samba/custom.%m') }
+    it { is_expected.to render_file('/etc/samba/smb.conf').with_content('socket options = TCP_NODELAY SO_KEEPALIVE') }
   end
 end

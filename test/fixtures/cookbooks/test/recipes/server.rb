@@ -29,6 +29,11 @@ end
 samba_share 'first_share' do
   comment 'exported share 1'
   path '/srv/export'
+  directory_owner 'root'
+  directory_group 'root'
+  directory_mode '0750'
+  read_list ['test_user_2']
+  invalid_users ['nobody']
   guest_ok true
   printable false
   write_list ['test_user_1']
@@ -45,7 +50,7 @@ samba_share 'second_share' do
   write_list ['test_user_2']
   create_mask '0644'
   directory_mask '0775'
-  create_directory false
+  create_directory 'no'
 end
 
 package 'samba-client'
