@@ -1,5 +1,13 @@
 # Samba Changelog
 
+## [2.1.0](https://github.com/sous-chefs/samba/compare/v2.0.17...v2.1.0) (2026-12-23)
+
+
+### Features
+
+* configure Samba integration packages, server tuning and share permissions ([#180](https://github.com/sous-chefs/samba/issues/180)) ([b4f6ea4](https://github.com/sous-chefs/samba/commit/b4f6ea4679fe991d73edca162b7eb4a985b9759f))
+* configure share visibility and connection policies ([#182](https://github.com/sous-chefs/samba/issues/182)) ([6afa28e](https://github.com/sous-chefs/samba/commit/6afa28ecf57d0472eb590f85f7dc883398a95947))
+
 ## [2.0.17](https://github.com/sous-chefs/samba/compare/v2.0.16...v2.0.17) (2026-12-21)
 
 
