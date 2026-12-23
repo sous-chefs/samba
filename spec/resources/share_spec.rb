@@ -26,6 +26,7 @@ describe 'samba_share' do
     it { is_expected.to render_file(config).with_content('read list = auditor,viewer') }
     it { is_expected.to render_file(config).with_content('invalid users = guest') }
     it { is_expected.not_to render_file(config).with_content('force user =') }
+    it { is_expected.not_to render_file(config).with_content(/hide unreadable|inherit permissions|max connections|veto files/) }
   end
 
   context 'externally managed path' do
@@ -42,5 +43,39 @@ describe 'samba_share' do
   context 'missing path' do
     recipe { samba_share 'invalid' }
     it { expect { chef_run }.to raise_error(ArgumentError, /absolute share path/) }
+  end
+
+  context 'share policies' do
+    recipe do
+      samba_server 'test'
+      samba_share 'documents' do
+        path '/srv/documents'
+        hide_unreadable true
+        inherit_permissions false
+        max_connections 0
+        veto_files ['*.tmp', '.DS_Store', '*.tmp']
+      end
+      samba_share 'disabled' do
+        action :nothing
+      end
+    end
+
+    let(:config) { '/etc/samba/smb.conf' }
+    it { is_expected.to render_file(config).with_content('hide unreadable = yes') }
+    it { is_expected.to render_file(config).with_content('inherit permissions = no') }
+    it { is_expected.to render_file(config).with_content('max connections = 0') }
+    it { is_expected.to render_file(config).with_content('veto files = /*.tmp/.DS_Store/') }
+    it { is_expected.not_to render_file(config).with_content('[disabled]') }
+  end
+
+  context 'unsafe file patterns' do
+    recipe do
+      samba_share 'invalid' do
+        path '/srv/documents'
+        veto_files ['a/b']
+      end
+    end
+
+    it { expect { chef_run }.to raise_error(Chef::Exceptions::ValidationFailed, /veto_files/) }
   end
 end

@@ -63,6 +63,10 @@ describe file('/etc/samba/smb.conf') do
   its('content') { should match(/allow dns updates = secure only/) }
   its('content') { should match(/allow insecure wide links = no/) }
   its('content') { should match(/inherit permissions = yes/) }
+  its('content') { should include 'hide unreadable = yes' }
+  its('content') { should include 'max connections = 15' }
+  its('content') { should include 'veto files = /*.tmp/.DS_Store/' }
+  its('content') { should_not include '[disabled]' }
   its('content') { should match(/bind interfaces only = no/) }
 end
 

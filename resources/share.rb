@@ -44,6 +44,16 @@ property :path,
         required: false,
         description: 'Path to directory to share'
 
+property :hide_unreadable, [true, false]
+property :inherit_permissions, [true, false]
+property :max_connections, Integer, callbacks: { 'must be nonnegative' => proc { |n| n >= 0 } }
+property :veto_files, Array, default: [],
+                             callbacks: {
+                               'must contain nonempty patterns without slashes or line breaks' => proc do |patterns|
+                                 patterns.all? { |pattern| pattern.is_a?(String) && pattern.match?(%r{\A[^/\r\n\x00]+\z}) }
+                               end,
+                             }
+
 property :invalid_users, [String, Array]
 property :read_list, [String, Array]
 
