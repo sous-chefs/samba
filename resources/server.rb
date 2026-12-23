@@ -30,6 +30,9 @@ samba_yes_no = proc do |value|
   end
 end
 
+property :additional_packages, Array, default: [],
+                                      description: 'Optional integration packages to install alongside Samba'
+
 property :server_string,
         String,
         name_property: true,
@@ -160,6 +163,8 @@ action_class do
       'guest ok' => resource.guest_ok,
       'printable' => resource.printable,
       'write list' => resource.write_list,
+      'read list' => resource.read_list,
+      'invalid users' => resource.invalid_users,
       'create mask' => resource.create_mask,
       'directory mask' => resource.directory_mask,
       'read only' => resource.read_only,
@@ -167,7 +172,7 @@ action_class do
       'force user' => resource.force_user,
       'force group' => resource.force_group,
       'browseable' => resource.browseable,
-    }.merge(resource.options)
+    }.merge(resource.options).compact
   end
 
   def declared_shares
@@ -182,6 +187,9 @@ end
 
 action :create do
   package 'samba'
+  new_resource.additional_packages.uniq.each do |package_name|
+    package package_name
+  end
 
   # We need to force both the server template and the
   # share templates into the root context to find each other
@@ -210,6 +218,8 @@ action :create do
         dns_proxy: new_resource.dns_proxy,
         samba_options: new_resource.options,
         log_level: new_resource.log_level,
+        log_file: new_resource.log_dir,
+        socket_options: new_resource.socket_options,
         max_log_size: new_resource.max_log_size,
         bind_interfaces_only: new_resource.bind_interfaces_only,
         shares: declared_shares

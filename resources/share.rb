@@ -44,9 +44,12 @@ property :path,
         required: false,
         description: 'Path to directory to share'
 
+property :invalid_users, [String, Array]
+property :read_list, [String, Array]
+
 property :valid_users,
-        String,
-        description: 'A string of allowed users'
+        [String, Array],
+        description: 'Allowed users as a string or array'
 
 property :force_group,
         String,
@@ -97,9 +100,14 @@ property :read_only,
         coerce: samba_yes_no,
         description: 'Whether files on the share are writeable'
 
+property :directory_owner, String
+property :directory_group, String
+property :directory_mode, String, regex: /\A[0-7]{3,4}\z/
+
 property :create_directory,
         [true, false, String],
         default: true,
+        coerce: proc { |value| value.is_a?(String) ? %w(true yes 1 on).include?(value.downcase) : value },
         description: 'Whether to create the new share directory on disk'
 
 property :options,
@@ -114,7 +122,14 @@ property :config_file,
 
 action :add do
   if new_resource.create_directory
+    unless new_resource.path&.start_with?('/')
+      raise ArgumentError, 'An absolute share path is required when create_directory is enabled'
+    end
+
     directory new_resource.path do
+      owner new_resource.directory_owner if new_resource.directory_owner
+      group new_resource.directory_group if new_resource.directory_group
+      mode new_resource.directory_mode if new_resource.directory_mode
       recursive true
     end
   end

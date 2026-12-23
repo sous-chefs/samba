@@ -40,3 +40,14 @@ samba_server 'samba server' do
   options { 'unix charset' => 'UTF8' }
 end
 ```
+
+## Optional packages and tuning
+
+Use `additional_packages` for distribution-specific integrations. It defaults
+to an empty array. On legacy SSSD-joined hosts that provide the package,
+`additional_packages ['sssd-libwbclient']` can select the SSSD client library.
+Check compatibility with the installed Winbind provider before opting in.
+
+The `log_dir` property is the complete log file pattern, including any
+Samba substitutions such as %m. The server template writes this value
+and the supplied `socket_options` to the global section.

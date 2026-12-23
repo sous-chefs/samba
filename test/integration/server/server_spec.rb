@@ -26,6 +26,9 @@ describe user('test_user_2') do
 end
 
 describe directory('/srv/export') do
+  its('mode') { should cmp '0750' }
+  its('owner') { should eq 'root' }
+  its('group') { should eq 'root' }
   it { should exist }
 end
 
@@ -40,6 +43,8 @@ end
 describe file('/etc/samba/smb.conf') do
   its('content') { should match(/password server = \*$/) }
   its('content') { should match(/kerberos method = secrets only$/) }
+  its('content') { should include 'socket options = TCP_NODELAY SO_RCVBUF=8192 SO_SNDBUF=8192' }
+  its('content') { should match(%r{log file = /var/log/samba/}) }
   its('content') { should match(/workgroup = HOME/) }
   its('content') { should match(/server string = foxtrot/) }
   its('content') { should match(/security = user/) }
@@ -50,6 +55,8 @@ describe file('/etc/samba/smb.conf') do
   its('content') { should match(/passdb backend = tdbsam/) }
   its('content') { should match(/dns proxy = no/) }
   its('content') { should match(/comment = exported share 1/) }
+  its('content') { should include 'read list = test_user_2' }
+  its('content') { should include 'invalid users = nobody' }
   its('content') { should match(/comment = exported share 2/) }
   its('content') { should match(/guest ok =/) }
   its('content') { should_not match(/guest_ok =/) }
