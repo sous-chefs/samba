@@ -33,7 +33,7 @@ This cookbook is maintained by the Sous Chefs. The Sous Chefs are a community of
 
 - [user](documentation/samba_user.md)
 - [server](documentation/samba_server.md)
-- [client](documentation/samba_client.md)
+- [share](documentation/samba_share.md)
 
 ## Contributors
 
